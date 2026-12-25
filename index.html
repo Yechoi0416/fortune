@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>매일 새로 구워지는 포춘쿠키</title>
+<meta name="claude:search" content="포춘쿠키를 누르면 쿠키가 깨지면서 오늘의 키워드와 문구가 적힌 종이가 나오는 한국어 운세 페이지입니다. 하루에 세 개까지 뽑고, 뽑은 문구를 넘겨 볼 수 있습니다. 배경은 달마다 바뀌고 1월 1일에는 복주머니가 나옵니다. 오늘의 운세, 포춘 쿠키, NFC 키링 페이지라고도 부를 수 있습니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#333;--hint:#333}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0d3b2e;color:var(--ink);font:17px/1.6 "Gowun Batang","Apple SD Gothic Neo","Noto Serif KR",serif;word-break:keep-all;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid currentColor;outline-offset:5px;border-radius:20px}
+#app{position:relative;min-height:100%;display:grid}
+#back{display:none}
+#frame{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(44px,11.5vh,100px) 18px 16px}
+#scene,#scene svg{position:absolute;inset:0;width:100%;height:100%}
+#fall{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fall i{position:absolute;top:-24px;animation:fall linear infinite}
+#fall svg{display:block;overflow:visible}
+@keyframes fall{to{transform:translate(var(--x),112vh) rotate(var(--r))}}
+.tw{animation:tw 2.8s ease-in-out infinite}@keyframes tw{50%{opacity:.08}}
+.sway{animation:sway 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes sway{50%{transform:skewX(-14deg)}}
+.wave{animation:wave 6s ease-in-out infinite}@keyframes wave{50%{transform:translateX(12px)}}
+.surf{animation:surf 5s ease-in-out infinite}@keyframes surf{50%{transform:translateY(-9px)}}
+@media(min-width:600px){
+#app{place-items:center;padding:24px;overflow:hidden}
+#back{display:block;position:absolute;inset:-40px;filter:blur(18px) brightness(.82)}
+#back svg{width:100%;height:100%;display:block}#back *{animation:none!important}
+#frame{width:390px;min-height:min(720px,calc(100vh - 48px));border-radius:24px;box-shadow:0 14px 50px #0007;padding-top:80px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="back" aria-hidden="true"></div>
+<main id="frame" class="shut">
+<div id="scene" aria-hidden="true"></div><div id="fall" aria-hidden="true"></div>
+<style>
+h1,#sub,#mid,#note{position:relative}
+h1{margin:0;font-size:31px;line-height:1.25}h1 span{display:block}
+#sub{margin:8px 0 0;font-size:17px;font-weight:700}
+#mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;padding:12px 0}
+#mid::before{content:"";flex:1}#mid::after{content:"";flex:2.7}.open #mid::after,.keep #mid::after{flex:6}
+#cookie{display:block;width:clamp(150px,27vh,236px)}
+#cookie:disabled{cursor:default}
+#cookie svg{display:block;width:100%;height:auto;overflow:visible}
+.half,.popen{visibility:hidden}
+.half{transition:transform .5s cubic-bezier(.2,.9,.3,1.15);transform-box:view-box;transform-origin:290px 280px}
+#crack{fill:none;stroke:#6f3a0c;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.crumb{opacity:0;transform-box:fill-box;transform-origin:center}
+#whole,#shake{transform-box:fill-box;transform-origin:50% 100%}
+.shut #whole{animation:nod 2.8s ease-in-out infinite}
+@keyframes nod{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}
+.break #shake{animation:shake .55s linear}
+@keyframes shake{15%,45%,75%{transform:rotate(-6deg)}30%,60%,90%{transform:rotate(6deg)}}
+.break #crack{opacity:1;animation:crack .4s .35s ease-in both}@keyframes crack{to{stroke-dashoffset:0}}
+.break .cord{animation:untie .4s .42s ease-in both}@keyframes untie{to{opacity:0;transform:translateY(34px)}}
+.open #whole,.open #crack{visibility:hidden}.open .half,.open .popen{visibility:visible}
+.open .l{transform:translate(-34px,4px) rotate(-13deg)}.open .r{transform:translate(34px,4px) rotate(12deg)}
+.open.now .crumb{animation:crumb .75s ease-out both}
+@keyframes crumb{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
+.open:not(.now) .half{transition:none}
+.popen,.rays{transform-box:fill-box;transform-origin:50% 100%}
+.now .popen{animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}@keyframes pop{from{transform:scale(1.08,.86)}}
+.now .rays{animation:rays .7s ease-out}@keyframes rays{from{transform:scale(.3);opacity:0}}
+#hint,#note{background:#fffdf6e6;color:#3a2a22;border-radius:20px;font-weight:700}
+#hint{margin:16px 0 0;font-size:17px;padding:5px 16px}
+#note{margin:0;font-size:14px;padding:4px 14px}
+.break #hint{visibility:hidden}.open #hint,.keep #hint{display:none}
+#res{display:none;width:100%;max-width:400px;flex-direction:column;align-items:center;gap:18px;margin-top:10px}
+.open #res,.keep #res{display:flex}.keep #res{visibility:hidden}
+#slip{width:100%;background:#fffdf6;color:#3a0f0b;border:1px solid #dccb9d;box-shadow:0 6px 0 #0004;padding:14px 10px 16px;font-weight:700;transform-origin:50% 0;touch-action:pan-y}
+#slip.many{padding-bottom:2px}
+.now #slip{animation:unroll .5s .2s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes unroll{from{transform:scaleY(0);opacity:0}}
+#kind{color:#b3261e;font-size:17px}
+#line{margin:8px 0 0;font-size:23px;line-height:1.45;text-wrap:balance}#line span{display:block}
+#nav{display:none;align-items:center;justify-content:center;gap:10px;font-size:15px;color:#6b4a3c}.many #nav{display:flex}
+#nav button{width:52px;height:44px;display:grid;place-items:center}#nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#nav button:disabled{opacity:.25;cursor:default}
+#again{background:#ffd772;color:#3a0f0b;font-size:18px;font-weight:700;min-height:50px;padding:0 28px;border-radius:26px;box-shadow:0 3px 0 #0003}
+#again:active{background:#f3c150}
+#again:disabled{background:#fffdf6;cursor:default;box-shadow:none}
+@media(max-width:350px){h1{font-size:27px}#sub{font-size:15px}#line{font-size:20px}#kind{font-size:15px}#note{font-size:13px;padding:4px 10px}}
+</style>
+<h1 id="title"></h1><p id="sub"></p>
+<div id="mid">
+<button id="cookie" type="button"><svg id="art0" aria-hidden="true"></svg></button>
+<p id="hint"></p>
+<div id="res"><div id="slip"><div aria-live="polite"><div id="kind"></div><p id="line"></p></div>
+<div id="nav"><button id="prev" type="button" aria-label="이전 문구"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button><span id="pos"></span><button id="next" type="button" aria-label="다음 문구"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button></div></div>
+<button id="again" type="button"></button></div>
+</div>
+<p id="note"></p>
+</main>
+</div>
+
+<script>
+/* ===== 문구 =====
+   한 줄에 하나씩 적어 주세요. 단어 묶음의 끝에 줄을 더하면 문구가 추가돼요.
+   고친 날에는 그날의 문구가 바뀔 수 있어요. */
+const groups = [
+["행운", `
+오늘은 생각보다 일이 술술 풀리는 날이에요.
+좋은 소식이 조용히 다가오고 있어요.
+막혔던 Discussion이 술술 풀리는 날이에요.
+서두르지 않아도 제시간에 도착하는 하루예요.
+오늘의 작은 시작이 큰 흐름을 만들어요.
+평범해 보이는 하루 속에 반가운 일이 숨어 있어요.
+오늘은 p-value가 당신의 편이에요.
+맛있는 음료 한 잔이 좋은 기운을 불러와요.
+가벼운 발걸음에 행운이 따라와요.
+오늘은 당신의 속도가 가장 알맞은 속도예요.
+아침의 다짐이 저녁의 뿌듯함으로 돌아와요.
+기다리던 연락이 기분 좋게 찾아올 수 있어요.
+오늘은 고른 길마다 배울 것이 있어요.
+창밖을 한번 바라보세요. 그사이 모델이 좋은 결과를 준비하고 있어요.
+어제의 고민이 오늘은 한결 가벼워져요.
+기다리던 논문에 좋은 소식이 다가오고 있어요.
+오늘은 웃을 일이 하나 더 생기는 날이에요.
+오늘 그린 Figure는 한 번에 통과예요.
+오늘의 행운은 가까운 곳에 있어요.
+까다로운 코멘트에 딱 맞는 답이 떠올라요.
+`],
+["영감", `
+막혔던 문제의 실마리가 보이는 날이에요.
+샤워하다가 좋은 아이디어가 떠오르는 날이에요.
+오늘 남긴 메모 한 줄이 훗날 큰 도움이 돼요.
+꼼꼼히 살핀 시간은 반드시 빛을 발해요.
+오늘은 데이터가 당신의 편이에요.
+다시 해 보는 용기가 좋은 결과를 불러요.
+써 내려간 한 문장이 다음 문장을 불러와요.
+Limitation에 적은 한 줄이 다음 연구 주제가 돼요.
+복잡한 결과를 한 문장으로 설명할 말이 떠올라요.
+당신의 호기심이 하나의 답으로 이어져요.
+복잡했던 생각이 깔끔하게 정리되는 날이에요.
+우연히 함께 탄 엘리베이터에서 좋은 대화가 시작돼요.
+오늘은 집중이 유난히 잘되는 시간이 찾아와요.
+오래 붙들어 온 일이 한 걸음 나아가요.
+보이지 않는 곳에서 쌓은 노력을 누군가 알아봐요.
+당신의 끈기는 여전히 가장 큰 힘이에요.
+오늘의 저장 버튼은 행운의 버튼이에요.
+퇴근길 발걸음에 고민이 하나씩 풀려요.
+오늘 나눈 의견이 새로운 길을 열어요.
+당신의 호기심은 여전히 가장 큰 힘이에요.
+`],
+["위로", `
+지금까지 온 것만으로도 충분히 멋져요.
+잘하고 계세요. 생각하시는 것보다 훨씬 더요.
+오늘 하루쯤은 완벽하지 않아도 좋아요.
+흔들려도 괜찮아요. 뿌리는 깊어지고 있어요.
+당신의 애씀은 사라지지 않고 쌓이고 있어요.
+힘든 구간은 지나가고 풍경은 남아요.
+천천히 가더라도 여전히 앞으로 가고 있어요.
+남에게 하듯, 오늘은 나에게도 다정하게 말해 주세요.
+걱정하던 일은 생각보다 작게 지나가요.
+당신은 생각보다 훨씬 강한 사람이에요.
+잠시 멈추어도 길은 사라지지 않아요.
+비 온 뒤의 하늘처럼 마음이 맑아져요.
+결과와 상관없이 당신은 소중한 사람이에요.
+무거운 짐은 나누어 들 사람이 곁에 있어요.
+어려운 날을 지나온 당신을 믿어도 좋아요.
+오늘 못한 일은 내일의 당신이 잘 해내요.
+당신의 꾸준함이 가장 특별한 재능이에요.
+작은 성취에도 크게 기뻐하셔도 돼요.
+지금의 기다림이 좋은 때를 만들고 있어요.
+당신은 이미 누군가에게 든든한 사람이에요.
+`],
+["인연", `
+먼저 건넨 인사가 좋은 하루를 열어요.
+오늘은 고마운 사람이 한 명 더 늘어나요.
+사람들과 먹는 점심이 유난히 맛있는 날이에요.
+당신의 한마디가 누군가의 하루를 바꿔요.
+도움을 청하면 반가운 손길이 돌아와요.
+오늘은 옆자리 사람이 행운의 귀인이에요.
+칭찬을 건네면 두 배로 돌아와요.
+뜻이 맞는 대화에서 힘을 얻어요.
+오랜만에 떠오른 사람에게 안부를 전해 보세요.
+당신의 다정함은 생각보다 멀리 퍼져요.
+커피 한 잔의 대화가 좋은 인연을 깊게 해요.
+오늘은 마음이 잘 전해지는 날이에요.
+함께 쓰는 논문이라 더 멀리 갈 수 있어요.
+귀 기울여 들은 이야기에서 좋은 힌트를 얻어요.
+당신을 응원하는 사람이 생각보다 많아요.
+고맙다는 말이 행운의 주문이 돼요.
+서로의 다름이 오늘은 멋진 조화를 이뤄요.
+당신이 있어 자리가 더 따뜻해져요.
+나눈 간식만큼 웃음이 돌아와요.
+좋은 사람 곁에 좋은 일이 모여요.
+`],
+["쉼표", `
+오늘의 행운은 충분한 휴식에서 시작돼요.
+기지개 한 번에 좋은 기운이 깨어나요.
+깊은 숨 한 번이면 다시 시작할 수 있어요.
+오늘은 조금 일찍 쉬어도 좋은 날이에요.
+좋아하는 노래 한 곡이 하루를 환하게 해요.
+맛있는 한 끼가 오늘의 가장 큰 응원이에요.
+하늘을 올려다보면 마음에 여유가 생기는 날이에요.
+오늘 밤은 편안한 잠이 찾아와요.
+쉬어 가는 것도 필요한 날이에요.
+책상을 정리하면서 하루를 시작하면 행운이 따르는 날이에요.
+오늘의 퇴근은 정말 행복할 거예요.
+자신을 돌보는 시간을 잠깐 가져 볼까요?
+잠깐 눈을 감는 시간이 오늘은 필요할 수도 있어요.
+내려놓은 걱정만큼 웃음이 들어와요.
+오늘은 달콤한 것을 하나 드셔도 좋아요.
+느긋한 마음에 좋은 운이 머물러요.
+오늘 하루도 무사히, 그리고 따뜻하게 흘러가요.
+의욕이 넘치는 날이에요. 80%만 쓰고 20%는 남겨 두어요.
+커피가 늘었다면 쉬어 갈 때라는 신호예요.
+끼니를 거르기 쉬운 날이에요. 밥이 먼저예요.
+밤에는 걱정이 커 보여요. 큰 결정은 아침에 해요.
+혼자 다 짊어지지 말아요. 하나쯤은 나누어도 괜찮아요.
+오래 앉아 있었다면 지금 한번 일어나 봐요.
+완벽하게 하려다 지칠 수 있어요. 오늘은 한 가지만 끝내도 충분해요.
+충동구매를 조심해요. 장바구니에서 하루만 재워 두어요.
+눈이 뻑뻑하다면 잠시 먼 곳을 바라볼 시간이에요.
+괜찮은 척이 길어지고 있다면 오늘은 솔직해져도 돼요.
+새로운 일을 맡기 전에 달력부터 펼쳐 봐요.
+마음이 바쁜 날이에요. 이동은 10분 일찍 시작해요.
+몸이 보내는 신호를 미루지 말아요. 쉬는 것도 일정이에요.
+조심할 것이 많은 날도 잘 지나가요. 오늘도 무사할 거예요.
+`],
+["희망", `
+심어 둔 씨앗이 곧 싹을 틔워요.
+가장 좋은 장면은 아직 오지 않았어요.
+오늘의 한 걸음이 내일을 바꿔요.
+기다리던 결과가 한 뼘 더 가까워졌어요.
+이번에 안 된 방법 옆에 더 좋은 방법이 있어요.
+당신의 계절이 다가오고 있어요.
+새로운 도전에 순풍이 불어와요.
+오래 품은 꿈이 오늘 조금 더 선명해져요.
+노력과 행운이 만나는 지점에 가까워지고 있어요.
+망설이던 일을 시작하기에 좋은 날이에요.
+차근차근 준비해 온 일이 곧 빛을 봐요.
+별은 밤이 깊을수록 또렷해져요.
+느리게 피는 꽃도 활짝 피어요.
+당신이 걷는 길에 빛이 들고 있어요.
+기대하지 않았던 곳에서 기회가 찾아와요.
+오늘 내린 결정이 좋은 결과로 이어져요.
+끝까지 해낸 기억이 새로운 힘이 돼요.
+지금 하는 연구가 언젠가 누군가에게 꼭 도움이 돼요.
+모든 것이 조금씩 좋아지고 있어요.
+`],
+["여유", `
+오늘은 참을 인(忍) 자를 한번 새기고 대화해요. 마음이 덜 다쳐요.
+화가 나는 건 당연해요. 답은 열을 센 다음에 해도 늦지 않아요.
+속이 부글부글할 땐 시원한 물부터 한 모금 마셔요.
+속상했던 만큼 애썼다는 뜻이에요. 고생 많았어요.
+화난 채로 쓴 메시지는 임시 저장까지만 해요.
+억울한 마음, 충분히 그럴 수 있어요. 사실부터 차분히 적어 봐요.
+무례한 말은 그 사람의 것이에요. 내 마음에 들여놓지 않아도 돼요.
+화가 난 채로는 답이 잘 안 보여요. 조금 있다가 다시 생각해요.
+참기만 하면 병이 돼요. 믿을 만한 사람에게 살짝 털어놓아요.
+이기는 말보다 후회 없는 말을 골라 봐요.
+화가 났다면 지친 걸지도 몰라요. 밥부터 든든히 먹어요.
+오늘은 한 번 져 주는 사람이 진짜 여유 있는 사람이에요.
+날 선 말을 들었다면 많이 아팠을 거예요. 오늘은 나를 먼저 달래요.
+짜증이 올라오면 어깨부터 내려 봐요. 마음도 따라 내려와요.
+서운하게 들린 말도 알고 보면 다른 뜻일 수 있어요.
+같은 말을 또 하느라 힘드시죠. 이번엔 글로 남겨 봐요.
+서운함은 쌓이기 전에 조금씩, 부드럽게 꺼내요.
+숨을 길게 내쉬어 봐요. 내쉰 만큼 여유가 들어와요.
+계획이 틀어져 속상하죠. 바꿀 수 있는 것 하나만 골라 봐요.
+할 말은 해도 괜찮아요. 다만 식힌 다음에 해요.
+문을 세게 닫고 싶은 날엔 창문을 활짝 열어요.
+마음을 몰라줘서 속상했죠. 알아주는 사람이 분명 있어요.
+불쑥 끼어든 일에 지치기 쉬운 날이에요. 순서를 정해 하나씩 해요.
+잠깐 말을 멈추는 건 지는 게 아니라 지혜예요.
+비교하는 말에 흔들리지 말아요. 내 걸음은 내가 제일 잘 알아요.
+큰소리가 오가도 나까지 커질 필요는 없어요.
+불공평하게 느껴지는 날도 있어요. 애쓴 시간은 사라지지 않아요.
+화를 잘 넘긴 나에게 달콤한 간식을 선물해요.
+"그럴 수도 있지" 한마디가 오늘의 방패예요.
+참는 것과 괜찮은 것은 달라요. 내 마음도 꼭 물어봐 주세요.
+오늘 꾹 참은 한마디가 내일의 나를 편하게 해요.
+`],
+["꼼꼼함", `
+오늘은 실수하기 좋은 날이네요. 한 번 더 들여다보도록 해요.
+보내기 전에 받는 사람을 한 번 더 확인해요.
+첨부 파일이 빠지기 쉬운 날이에요. 전송 전에 살펴봐요.
+익숙한 일일수록 천천히 해요. 방심이 숨어 있는 날이에요.
+숫자 하나가 말썽을 부릴 수 있어요. 단위까지 확인해요.
+저장을 자주 해요. 오늘은 백업이 행운이에요.
+지우기 전에 잠깐 멈춰요. 사본 하나가 마음을 지켜 줘요.
+파일 이름을 분명하게 적어 두어요. 내일의 내가 고마워해요.
+약속을 착각하기 쉬워요. 달력과 시계를 한 번 열어 봐요.
+다 됐다 싶을 때 한 번만 더 봐요. 마지막 1분이 중요해요.
+기억보다 메모를 믿어 보는 날이에요.
+급할수록 순서대로 해요. 건너뛴 단계가 발목을 잡을 수 있어요.
+실수해도 괜찮아요. 빨리 알리면 작은 일로 끝나요.
+두고 가는 물건이 없는지 자리를 한번 돌아보기에 좋은 날이에요.
+확실하지 않다면 물어봐요. 질문이 실수를 막아 줘요.
+컵은 키보드에서 조금 멀리 두는 게 좋을 것 같은 날이에요.
+복사해 붙인 문장에 옛 내용이 남아 있는지 한 번 더 살펴봐요.
+한 번에 여러 일을 하면 꼬이기 쉬워요. 하나씩 끝내요.
+발밑을 조심해요. 마음이 급하면 걸음도 엉켜요.
+오늘은 동료의 눈을 빌려요. 내 눈엔 안 보이는 게 있어요.
+졸린 상태의 확인은 확인이 아니에요. 세수하고 다시 봐요.
+틀린 걸 발견했다면 운이 좋은 거예요. 지금 고치면 돼요.
+`],
+["다정함", `
+농담이 다르게 들릴 수 있는 날이에요. 한 번 더 골라 말해 보면 어떨까요?
+오늘은 메시지 끝에 다정한 한마디를 덧붙여 보는 건 어때요?
+전해 들은 말은 반만 믿어요. 직접 들으면 다를 수 있어요.
+조언보다 공감이 먼저인 날이에요.
+오늘은 짧게 말해도 뜻이 잘 통하는 날이에요.
+자리에 없는 사람 이야기는 살짝 접어 두어요.
+오늘은 오해가 생기기 쉬워요. 들은 내용을 한 번 되짚어 주세요.
+부탁을 다 들어주지 않아도 돼요. 부드러운 거절도 배려예요.
+오늘은 약속을 조금 여유 있게 잡아 보는 건 어때요?
+끝까지 들어 준 이야기 하나가 누군가에게 큰 힘이 돼요.
+가까운 사이일수록 고맙다는 말을 빼먹기 쉬워요. 오늘은 감사 인사를 나눠 보면 어떨까요?
+오늘 건넨 칭찬 한마디를 상대는 오래 기억할 거예요.
+내 상식이 모두의 상식은 아닐 수 있어요. 쉽게 풀어 준 설명 덕분에 누군가의 고민이 풀려요.
+의견이 다른 것이지 사람이 싫은 건 아니에요. 의견이 달라도 괜찮아요. 덕분에 더 좋은 생각이 나와요.
+늘 도와주는 그 사람, 오늘 간식 하나 건네면 정말 좋아할 거예요.
+혼자 고민하지 않아도 돼요. 의논할 사람이 가까이 있어요.
+바로 대답하지 않아도 괜찮아요. 천천히 생각해도 돼요.
+`]
+];
+
+/* ===== 설정 ===== */
+const MAX_REDRAW = 2;          // 하루에 다시 뽑을 수 있는 횟수 (처음 1번 + 다시 뽑기 2번 = 총 3개)
+const TEXT = {                 // 평소 화면 문구. 제목은 / 에서 줄이 바뀌어요.
+  title: "매일 새로 구워지는/포춘쿠키", sub: "갓 구운 오늘의 메시지가 도착했어요!", hint: "쿠키를 눌러서 열어 보세요",
+  note: "* 1월 1일엔 특별한 쿠키가 기다리고 있어요!"};
+const NOTE_MONTH = 12;         // 맨 아래 안내(note)를 보여 줄 달
+const NEW_YEAR = {             // 1월 1일 화면 문구와, 그날 나올 단어
+  title: "새해 복 많이 받으세요", sub: "새해 첫 메시지가 도착했어요!", hint: "복주머니를 눌러서 열어 보세요",
+  kinds: ["행운", "영감", "희망", "위로"]};
+const SEASON = {12:"dec", 1:"jan", 2:"jan", 3:"mar", 4:"apr", 5:"may", 6:"jun", 7:"jun", 8:"jun", 9:"sep", 10:"sep", 11:"sep"};
+</script>
+<script>
+/* ===== 계절 그림 ===== */
+// 360x640 장면. 각 함수는 SVG 문자열을 돌려준다.
+let sd=7;const R=(a=1,b=0)=>{sd=(sd*16807)%2147483647;return b+(a-b)*(sd/2147483647)};
+const N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const sky=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="360" height="640" fill="url(#${id})"/>`;
+const fir=(x,y,s,c,d,deco)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-14" width="12" height="18" fill="#5b3820"/>${[[0,58],[-38,47],[-74,35]].map(([o,w])=>`<path d="M0 ${o-78}C${w*.3} ${o-46} ${w*.7} ${o-24} ${w} ${o-10}Q0 ${o+4} ${-w} ${o-10}C${-w*.7} ${o-24} ${-w*.3} ${o-46} 0 ${o-78}" fill="${c}"/><path d="M0 ${o-78}C${w*.3} ${o-46} ${w*.7} ${o-24} ${w} ${o-10}Q${w*.5} ${o-4} ${w*.12} ${o-3}Q${w*.3} ${o-40} 0 ${o-78}" fill="${d}"/>`).join('')}${deco||''}</g>`;
+const balls=`${[[-30,-20,'#d8322c'],[10,-14,'#ffce54'],[34,-22,'#d8322c'],[-14,-50,'#ffce54'],[20,-58,'#d8322c'],[-22,-86,'#d8322c'],[10,-92,'#ffce54'],[2,-118,'#d8322c']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/><circle cx="${x-1.6}" cy="${y-1.6}" r="1.4" fill="#fff" opacity=".8"/>`).join('')}<path d="M0-170l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd95e"/>`;
+const flower=(x,y,r,c='#fff',m='#e76a92')=>`<g transform="translate(${x} ${y}) rotate(${R(72)})">${N(5,i=>`<path d="M0 0C${-r*.75} ${-r*.5} ${-r*.55} ${-r*1.1} ${-r*.12} ${-r*1.05}L0 ${-r*.88}L${r*.12} ${-r*1.05}C${r*.55} ${-r*1.1} ${r*.75} ${-r*.5} 0 0" fill="${c}" transform="rotate(${i*72})"/>`)}<circle r="${r*.2}" fill="${m}"/></g>`;
+const leaf=(x,y,l,a,c,d)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0C${l*.3} ${-l*.34} ${l*.75} ${-l*.28} ${l} 0C${l*.75} ${l*.28} ${l*.3} ${l*.34} 0 0" fill="${c}"/><path d="M0 0C${l*.3} ${l*.34} ${l*.75} ${l*.28} ${l} 0Z" fill="${d}"/></g>`;
+const rose=(x,y,r,c,d,h)=>`<g transform="translate(${x} ${y}) scale(${r/40})">${N(5,i=>`<ellipse cx="0" cy="-21" rx="23" ry="20" fill="${i%2?c:d}" transform="rotate(${i*72})"/>`)}<circle r="27" fill="${c}"/><path d="M-26 4C-22-24 14-30 25-6C12-18-10-14-14 6C-16 18-24 14-26 4" fill="${h}"/><path d="M26 0C26 24-4 32-18 16C-2 22 14 14 14-2C16-10 26-10 26 0" fill="${d}"/><circle r="13" fill="${d}"/><path d="M-10 0C-8-12 8-12 10-2C4-8-4-6-4 2C-4 8-10 6-10 0" fill="${h}"/></g>`;
+const maple=(x,y,s,a,c)=>`<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0-20l4 8 6-3-1 9 9-4-2 6 6 3-9 6 1 4-12-2 0 12h-3l0-12-12 2 1-4-9-6 6-3-2-6 9 4-1-9 6 3z" fill="${c}"/>`;
+const hill=(y,k,c)=>`<path d="M0 ${y+k}C70 ${y-k} 150 ${y-k*.4} 210 ${y+k*.5}S320 ${y+k*.2} 360 ${y-k*.6}V640H0Z" fill="${c}"/>`;
+const cloud=(x,y,s,o=.9)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0a16 16 0 0 1 6-31a26 26 0 0 1 49-7a20 20 0 0 1 29 15a12 12 0 0 1 0 23z" fill="#fff" opacity="${o}"/>`;
+
+const S={
+dec:{n:'12월 크리스마스',ink:'#fff3d6',f:()=>sky('g12','#06281f','#17604a')+
+`<circle cx="180" cy="290" r="170" fill="#2b7d61" opacity=".35"/>`+
+`<path d="M-10 18Q90 74 180 26T370 22" fill="none" stroke="#0a1c16" stroke-width="2.5"/>`+
+[[22,34],[62,48],[104,47],[146,36],[196,24],[238,34],[282,40],[326,33]].map(([x,y],i)=>{const c=['#ff5a4e','#ffd257','#7fe0a8','#ffd257'][i%4];return`<circle class="tw" style="animation-delay:${-i*.7}s" cx="${x}" cy="${y+10}" r="15" fill="${c}" opacity=".3"/><rect x="${x-3}" y="${y-2}" width="6" height="6" fill="#0a1c16"/><path d="M${x} ${y+18}c-8-4-7-14 0-15c7 1 8 11 0 15" fill="${c}"/>`}).join('')+
+fir(120,530,.8,'#0f4a37','#0b3a2b')+fir(236,524,.7,'#0f4a37','#0b3a2b')+hill(516,16,'#bcd9d6')+
+fir(44,574,1.35,'#1c6b4c','#114d37',balls)+fir(318,574,1.2,'#1c6b4c','#114d37',balls)+hill(570,14,'#f4faf8')+
+`<g transform="translate(232 566)"><rect width="46" height="36" fill="#d8322c"/><rect x="23" width="23" height="36" fill="#ab211d"/><rect x="18" width="10" height="36" fill="#ffd95e"/><rect x="-3" y="-8" width="52" height="10" fill="#e8463e"/><path d="M23-8C4-26 0-10 23-8C46-26 48-10 23-8" fill="#ffd95e"/></g>`+
+`<g transform="translate(100 582)"><rect width="34" height="26" fill="#f1e4c3"/><rect x="17" width="17" height="26" fill="#d9c799"/><rect x="13" width="8" height="26" fill="#1c6b4c"/></g>`},
+jan:{n:'1~2월 눈',ink:'#143c5c',f:()=>sky('g1','#7fbfe6','#dcf0fb')+cloud(-34,66,.9,.7)+cloud(272,52,.8,.7)+hill(440,30,'#cfe5f3')+
+[[22,476,.66],[74,506,.42],[296,494,.44],[346,470,.7]].map(([x,y,s])=>fir(x,y,s,'#7fa9bf','#6793ab')+`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-152l15 24Q8-122 2-130Q-6-120-15-128ZM0-116l24 32Q12-76 4-86Q-10-74-24-84Z" fill="#fff"/></g>`).join('')+
+hill(500,20,'#e9f4fb')+hill(566,16,'#fff')+
+`<g transform="translate(294 584)"><ellipse cx="4" cy="6" rx="50" ry="7" fill="#c5deee"/><circle cy="-26" r="34" fill="#fff"/><path d="M20-53a34 34 0 0 1-32 59a40 40 0 0 0 32-59" fill="#d5e7f3"/><circle cy="-76" r="23" fill="#fff"/><path d="M14-94a23 23 0 0 1-20 40a27 27 0 0 0 20-40" fill="#d5e7f3"/><rect x="-23" y="-61" width="46" height="10" rx="5" fill="#d8322c"/><path d="M8-56l14 26-11 4-10-28z" fill="#b82822"/><rect x="-18" y="-122" width="34" height="26" fill="#25445c"/><rect x="-26" y="-99" width="50" height="6" rx="3" fill="#25445c"/><circle cx="-10" cy="-81" r="2.6" fill="#25445c"/><circle cx="6" cy="-81" r="2.6" fill="#25445c"/><path d="M-3-75l-18 5 18 2z" fill="#ef8a35"/><circle cx="-4" cy="-36" r="2.6" fill="#25445c"/><circle cx="-4" cy="-22" r="2.6" fill="#25445c"/></g>`},
+mar:{n:'3월 잔디',ink:'#174a28',f:()=>sky('g3','#7ccaf2','#eaf8e4')+`<circle cx="318" cy="52" r="26" fill="#ffe07a"/>`+cloud(6,64,.9)+cloud(296,196,.5)+hill(430,28,'#b5dd76')+hill(486,22,'#8fcb55')+hill(548,18,'#69b03f')+
+N(120,i=>{const x=R(360),y=R(640,556),h=R(26,12),b=R(8,-8);return`<path class="${i%3?'':'sway'}" style="animation-delay:${-i*.13}s" d="M${x-2.5} ${y}Q${x+b*.3} ${y-h*.6} ${x+b} ${y-h}Q${x+b*.6+2} ${y-h*.5} ${x+2.5} ${y}" fill="${['#4f9a30','#83c64e','#3f8528'][Math.floor(R(3))]}"/>`})+
+[[48,560,1.3],[128,596,1],[250,578,1.2],[322,606,1.35]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q2-14 0-30" stroke="#3f8528" stroke-width="3" fill="none"/>${leaf(0,-28,24,-38,'#b9e56b','#93cc48')}${leaf(0,-28,24,-142,'#93cc48','#b9e56b')}</g>`).join('')+
+[[88,574],[190,606],[288,560],[20,612],[214,562]].map(([x,y])=>N(8,i=>`<ellipse cx="${x}" cy="${y-6}" rx="2.8" ry="6" fill="#fff" transform="rotate(${i*45} ${x} ${y})"/>`)+`<circle cx="${x}" cy="${y}" r="4" fill="#ffc93c"/>`).join('')},
+apr:{n:'4월 벚꽃',ink:'#7b1f45',f:()=>sky('g4','#f9bfd3','#fff3f4')+hill(500,22,'#f8d2dd')+hill(566,16,'#f2b7c9')+
+`<path d="M-10 50C30 52 60 66 92 48C76 76 60 84 40 82C52 120 44 150 30 176C32 140 26 104-10 92Z" fill="#6b3f3a"/><path d="M370 30C320 60 296 60 262 48C296 74 316 78 332 74C322 104 330 140 350 166C344 130 350 96 370 80Z" fill="#6b3f3a"/>`+
+[[92,46,15],[64,56,13],[62,40,13],[34,104,16],[70,22,14],[38,138,16],[30,172,15],[14,76,19],[46,66,13],[14,112,14],[262,48,15],[290,44,15],[306,48,14],[332,74,16],[338,104,16],[330,132,14],[348,162,17],[346,62,19],[352,30,18],[22,44,14],[326,26,13]].map(([x,y,r],i)=>flower(x,y,r,i%3?'#fff4f7':'#ffc9da')).join('')+
+N(0,()=>`<path transform="translate(${R(360)} ${R(560,150)}) rotate(${R(360)}) scale(${R(1.1,.6)})" d="M0 0C-8-5-6-13-1-13L0-11L1-13C6-13 8-5 0 0" fill="${R()>.5?'#fff':'#f590b1'}"/>`)+N(40,()=>`<ellipse cx="${R(360)}" cy="${R(636,580)}" rx="4.5" ry="2.4" fill="${R()>.4?'#fff':'#f590b1'}"/>`)},
+may:{n:'5월 장미',ink:'#333333',f:()=>sky('g5','#bfe39a','#f3fae2')+
+N(9,i=>leaf(R(28,-20),R(60,0),R(70,50),R(100,58),i%2?'#3f8f45':'#5fae4e',i%2?'#2e7337':'#4a963f'))+N(9,i=>leaf(R(380,310),R(60,0),R(76,52),R(122,80),i%2?'#3f8f45':'#5fae4e',i%2?'#2e7337':'#4a963f'))+
+hill(560,16,'#5fae4e')+N(26,i=>leaf(R(370,-10),R(650,570),R(84,54),R(-20,-160),i%2?'#3f8f45':'#5fae4e',i%2?'#2e7337':'#4a963f'))+
+rose(34,40,34,'#e0354f','#b81f3a','#f4778a')+rose(326,34,38,'#e0354f','#b81f3a','#f4778a')+rose(276,16,22,'#f79bb0','#e87591','#ffc7d3')+rose(84,16,20,'#f79bb0','#e87591','#ffc7d3')+
+rose(48,578,46,'#e0354f','#b81f3a','#f4778a')+rose(118,612,34,'#f79bb0','#e87591','#ffc7d3')+rose(312,574,48,'#e0354f','#b81f3a','#f4778a')+rose(238,612,34,'#fff0e6','#f3d5c8','#fff')+rose(180,626,24,'#e0354f','#b81f3a','#f4778a')},
+jun:{n:'6~8월 바닷가',ink:'#08395c',hint:'#fff',f:()=>sky('g6','#58bdf0','#d3f2fb')+`<circle cx="46" cy="62" r="26" fill="#fff0a3"/>`+cloud(250,62,.85)+
+`<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d6fae"/><stop offset="1" stop-color="#36c0cf"/></linearGradient><rect y="196" width="360" height="380" fill="url(#sea)"/>`+
+N(26,i=>{const y=R(470,212),w=R(46,16),x=R(340);return`<path class="wave" style="animation-delay:${-i*.6}s" d="M${x} ${y}q${w/4}-5 ${w/2} 0t${w/2} 0" stroke="#bdeef5" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/>`})+
+`<g transform="translate(338 196)"><path d="M-22 0h44l-8 12h-28z" fill="#fff"/><path d="M0-44V-3h22z" fill="#ff6b57"/><path d="M-3-36V-3h-15z" fill="#fff"/></g>`+
+`<path class="surf" d="M-12 506C60 484 110 520 180 504S300 488 360 512V640H0Z" fill="#fff"/><path d="M0 518C60 496 110 532 180 516S300 500 360 524V640H0Z" fill="#dcc083"/><path d="M0 528C60 506 110 542 180 526S300 510 360 534V640H0Z" fill="#f7e2ae"/>`+
+N(50,()=>`<circle cx="${R(360)}" cy="${R(636,550)}" r="1.4" fill="#d3b371"/>`)+
+`<g transform="translate(66 600) rotate(-14)"><ellipse cx="14" cy="4" rx="66" ry="8" fill="#e2c78a"/><rect x="-2.5" y="-128" width="5" height="132" fill="#fff"/><path d="M-66-92A66 58 0 0 1 66-92Z" fill="#ff6b57"/><path d="M-40-92Q-34-140 0-150Q-8-120-13-92ZM13-92Q8-120 0-150Q34-140 40-92Z" fill="#fff"/></g>`+
+`<path transform="translate(292 590) rotate(12)" d="M0-24l7 15 17 1-13 11 5 17-16-9-16 9 5-17-13-11 17-1z" fill="#ff8a4c" stroke="#ff8a4c" stroke-width="7" stroke-linejoin="round"/><path transform="translate(222 612)" d="M0 10C-26 8-22-18 0-18S26 8 0 10M0 10V-18M0 10L-12-13M0 10L12-13" fill="#fff" stroke="#efb8a6" stroke-width="2"/>`},
+sep:{n:'9~11월 가을',ink:'#ffeccb',f:()=>sky('g9','#5b1420','#c2452a')+`<circle cx="180" cy="300" r="170" fill="#8a2322" opacity=".55"/>`+hill(450,28,'#a53423')+
+[[6,506,54,'#d9572b'],[78,512,32,'#e98a2e'],[286,508,34,'#e98a2e'],[356,506,56,'#d9572b']].map(([x,y,r,c])=>`<rect x="${x-4}" y="${y-r*.6}" width="8" height="${r*.9}" fill="#4a1a17"/><path d="M${x} ${y-r*2}c${r*.6} 0 ${r*.95} ${r*.5} ${r*.85} ${r}c0 ${r*.55} -${r*.45} ${r*.75} -${r*.85} ${r*.7}c-${r*.4} ${r*.05} -${r*.85} -${r*.15} -${r*.85} -${r*.7}c-${r*.1} -${r*.5} ${r*.25} -${r} ${r*.85} -${r}" fill="${c}"/><path d="M${x} ${y-r*2}c${r*.6} 0 ${r*.95} ${r*.5} ${r*.85} ${r}c0 ${r*.55} -${r*.45} ${r*.75} -${r*.85} ${r*.7}c${r*.5} -${r*.3} ${r*.6} -${r*1.1} 0 -${r*1.7}" fill="#000" opacity=".14"/>`).join('')+
+hill(510,20,'#8a2a1c')+hill(568,16,'#d98a2f')+N(46,()=>maple(R(360),R(636,584),R(.8,.45),R(360),['#b5301f','#f0a63a','#e0602b','#f7c556'][Math.floor(R(4))]))+
+N(0,()=>maple(R(360),R(540,20),R(1,.5),R(360),['#f0a63a','#e0602b','#f7c556'][Math.floor(R(3))]))}
+};
+
+// 포춘쿠키: 뾰족한 두 끝, 깊은 접힘, 도톰한 테두리
+const BODY='M112 306C110 238 158 160 232 136C304 114 376 144 408 208C444 284 420 390 306 436C284 384 274 292 304 204C262 226 186 282 112 306Z';
+const cookieDefs=`<radialGradient id="ck" gradientUnits="userSpaceOnUse" cx="262" cy="176" r="260"><stop offset="0" stop-color="#ffdc97"/><stop offset=".45" stop-color="#f3b458"/><stop offset="1" stop-color="#d98a33"/></radialGradient>
+<linearGradient id="ci" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c5317"/><stop offset="1" stop-color="#dc9544"/></linearGradient>
+<clipPath id="cb"><path d="${BODY}"/></clipPath>
+<clipPath id="hl"><path d="M0 0H296L282 150 302 166 286 184 304 204 293 231 286 257 280 283 276 304V360H0Z"/></clipPath><clipPath id="hr"><path d="M560 0H296L282 150 302 166 286 184 304 204 296 231 290.5 257 287 283 284 304V560H560Z"/></clipPath>
+<g id="cookie"><path d="M112 306C186 282 262 226 304 204C298 238 292 256 284 270C238 308 176 330 126 322Z" fill="url(#ci)"/><path d="M126 322C176 330 238 308 284 270" stroke="#f0b05a" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M404 200C470 280 450 398 352 438C338 444 322 446 306 436L330 330Z" fill="#b8691f"/>
+<path d="${BODY}" fill="url(#ck)"/>
+<g clip-path="url(#cb)"><path d="M304 204C274 292 284 384 306 436C318 380 300 290 330 206Z" fill="#c47727" opacity=".55"/><path d="M112 306C104 236 152 156 232 132L236 146C170 170 132 238 134 300Z" fill="#c97c2c" opacity=".7"/><path d="M392 196C424 280 400 376 306 426L306 440C440 400 440 270 404 190Z" fill="#c97c2c" opacity=".6"/>
+<path d="M176 214C196 184 222 168 254 160" stroke="#fff0c4" stroke-width="13" stroke-linecap="round" fill="none" opacity=".85"/><path d="M362 232C378 270 376 312 358 344" stroke="#ffe3a6" stroke-width="9" stroke-linecap="round" fill="none" opacity=".7"/>
+<g fill="#b96f24" opacity=".5"><circle cx="318" cy="168" r="4"/><circle cx="346" cy="190" r="3"/><circle cx="212" cy="222" r="4"/><circle cx="182" cy="248" r="3"/><circle cx="344" cy="300" r="4"/><circle cx="334" cy="346" r="3"/><circle cx="286" cy="150" r="3"/></g></g>
+<path d="M112 306C186 282 262 226 304 204C274 292 284 384 306 436" fill="none" stroke="#a65f1c" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+const BD='M112 98C58 118 24 170 32 220C40 264 96 278 150 278S260 264 268 220C276 170 242 118 188 98Z';
+const TP='M110 98C92 78 80 58 76 34C92 41 102 37 112 26C122 37 137 37 150 24C163 37 178 37 188 26C198 37 208 41 224 34C220 58 208 78 190 98Z';
+const tassel=(x,y,c,d,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="6.5" fill="${c}"/><path d="M-6 5h12l4 34h-20z" fill="${c}"/><path d="M-3 8l-3 30M1 8v30M5 8l3 30" stroke="${d}" stroke-width="1.8"/></g>`;
+const cord=(c,d)=>`<path d="M140 104C128 130 116 142 104 158" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M160 104C172 130 186 140 198 154" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>${tassel(103,162,c,d,14)}${tassel(199,158,c,d,-14)}
+<path d="M150 100C120 74 92 82 96 100S130 122 150 100C180 74 208 82 204 100S170 122 150 100" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round"/><rect x="104" y="90" width="92" height="14" rx="7" fill="${d}"/><path d="M150 82l14 15-14 15-14-15z" fill="${c}"/><path d="M150 89l7 8-7 8-7-8z" fill="${d}"/>`;
+const shade=id=>`<g clip-path="url(#${id})"><path d="M200 90C250 150 246 240 150 290H280V90Z" fill="#000" opacity=".17"/><path d="M58 170C50 192 50 210 56 226" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none" opacity=".4"/><path d="M122 100C108 124 98 138 92 154M150 100V138M178 100C192 124 202 138 208 154" stroke="#000" stroke-width="3.5" opacity=".16" fill="none" stroke-linecap="round"/></g>`;
+const folds=`<path d="M112 28C114 56 124 76 132 96M150 26V96M188 28C186 56 176 76 168 96" stroke="#000" stroke-width="3.5" opacity=".2" fill="none"/>`;
+const plum=(x,y,r,c)=>N(5,i=>`<circle cx="${x+Math.sin(i*1.2566)*r}" cy="${y-Math.cos(i*1.2566)*r}" r="${r*.68}" fill="${c}"/>`)+`<circle cx="${x}" cy="${y}" r="${r*.4}" fill="#ffd25e"/>`;
+const plums=`<path d="M62 246C104 236 128 214 150 190C168 172 190 166 218 162M128 214C122 200 112 192 100 188M168 173C176 186 190 196 204 200" stroke="#c98a4b" stroke-width="5" fill="none" stroke-linecap="round"/>`+plum(100,184,11,'#ff9db5')+plum(152,186,13,'#fff')+plum(214,160,12,'#ff9db5')+plum(206,204,10,'#fff')+plum(104,234,11,'#fff')+`<circle cx="182" cy="164" r="5" fill="#ff9db5"/><circle cx="130" cy="222" r="5" fill="#ff9db5"/>`;
+const pouchSvg=()=>`<ellipse cx="150" cy="284" rx="104" ry="9" fill="#143c5c" opacity=".2"/><g id="shake"><g id="whole"><clipPath id="pc"><path d="${BD}"/></clipPath><path d="${TP}" fill="#36508f"/>${folds}<path d="${BD}" fill="#263d78"/>${shade('pc')}${plums}<g class="cord">${cord('#ffd25e','#d99a1f')}</g></g></g>
+<g class="rays">${N(9,i=>`<path class="popen" d="M150 74L${150+Math.sin((i-4)*.33)*170-9} ${74-Math.cos((i-4)*.33)*92}h18z" fill="#fff3b8" opacity=".85"/>`)}</g>
+<g class="popen"><clipPath id="po"><path d="M77 90C90 112 210 112 223 90C250 122 274 176 268 220C260 264 204 278 150 278S40 264 32 220C26 176 50 122 77 90Z"/></clipPath><path d="M78 90C62 74 58 58 60 44C76 52 88 48 98 38C112 48 132 46 150 38C168 46 188 48 202 38C212 48 224 52 240 44C242 58 238 74 222 90Z" fill="#36508f"/><ellipse cx="150" cy="90" rx="73" ry="19" fill="#0f1c40"/><ellipse cx="150" cy="93" rx="56" ry="12" fill="#ffd25e"/><path d="M77 90C90 112 210 112 223 90C250 122 274 176 268 220C260 264 204 278 150 278S40 264 32 220C26 176 50 122 77 90Z" fill="#263d78"/>${shade('po')}${plums}<path d="M74 92C92 118 208 118 226 92M75 92C62 112 52 120 44 134M225 92C238 112 248 120 256 134" stroke="#ffd25e" stroke-width="6" fill="none" stroke-linecap="round"/>${tassel(43,138,'#ffd25e','#d99a1f',14)}${tassel(257,138,'#ffd25e','#d99a1f',-14)}${[[30,34,8],[272,28,9],[104,4,6],[206,0,7],[8,90,5],[292,84,6]].map(([x,y,r])=>`<path d="M${x} ${y-r*1.6}L${x+r*.45} ${y-r*.45}L${x+r*1.6} ${y}L${x+r*.45} ${y+r*.45}L${x} ${y+r*1.6}L${x-r*.45} ${y+r*.45}L${x-r*1.6} ${y}L${x-r*.45} ${y-r*.45}Z" fill="#ffc93c"/>`).join('')}</g>`;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), frame = $("frame");
+const all = groups.flatMap(([kind, text]) => text.trim().split("\n").filter(t => t.trim()).map(t => ({kind, t: t.trim()})));
+const param = name => { const m = (location.search + location.hash).match(new RegExp("[?&#]" + name + "=?(\\d+)")); return m ? +m[1] : 0 };
+const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 };
+
+const isNewYear = () => { const d = new Date(), m = param("m"); return m ? m === 1 && param("d") === 1 : d.getMonth() === 0 && d.getDate() === 1 };
+
+/* 기록: 키링 번호별로 오늘 몇 개를 뽑았고 어떤 문구를 보고 있었는지 이 기기에 저장 */
+const KEY = "fortune-cookie-v2", slot = () => "k" + param("k") + (isNewYear() ? "-ny" : "");
+let memo = {};
+const load = () => { try { memo = JSON.parse(localStorage.getItem(KEY)) || memo } catch {} const r = memo[slot()]; return r?.day === today() ? r : null };
+const save = rec => {
+  load();
+  memo = Object.fromEntries(Object.entries(memo).filter(([, v]) => v.day === rec.day)); memo[slot()] = rec;
+  try { localStorage.setItem(KEY, JSON.stringify(memo)) } catch {}
+};
+
+/* 문구 고르기: 날짜와 키링 번호로 정해져서 같은 날 키링끼리 겹치지 않아요.
+   전체를 섞은 뒤 하루치(3개)씩 나누고, 키링마다 날마다 다른 묶음을 써요.
+   1월 1일에는 NEW_YEAR.kinds 에 적힌 단어의 문구만 써요. */
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function pick(day, k, n, ny) {
+  const pool = ny ? all.filter(f => NEW_YEAR.kinds.includes(f.kind)) : all;
+  const size = MAX_REDRAW + 1, blocks = Math.floor(pool.length / size), order = pool.map((_, i) => i);
+  let s = (ny ? day : Math.floor(day / blocks)) * 7919 % 2147483646 + 1;
+  for (let i = order.length - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); [order[i], order[j]] = [order[j], order[i]] }
+  let step = 7; while (gcd(step, blocks) > 1) step++;
+  return pool[order[(day % blocks + (k - 1) * step) % blocks * size + n]];
+}
+
+/* 배경 */
+let shown = "";
+function paint() {
+  const m = param("m"), key = SEASON[m] ? SEASON[m] : SEASON[new Date().getMonth() + 1];
+  if (key === shown) return; shown = key;
+  const s = S[key], svg = () => { sd = 7; return `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice">${s.f()}</svg>` };
+  $("scene").innerHTML = svg(); $("back").innerHTML = svg().replace(/id="(\w+)"/g, 'id="$1b"').replace(/url\(#(\w+)\)/g, "url(#$1b)");
+  document.documentElement.style.setProperty("--ink", s.ink); document.documentElement.style.setProperty("--hint", s.hint || s.ink);
+  const petal = c => `<path d="M0 0C-8-5-6-13-1-13L0-11L1-13C6-13 8-5 0 0" fill="${c}"/>`;
+  const kinds = {
+    dec: [34, () => `<circle r="${R(3.6, 1.2)}" fill="#fff" opacity=".85"/>`], jan: [44, () => `<circle r="${R(4.2, 1.4)}" fill="#fff"/>`],
+    apr: [24, i => petal(i % 2 ? "#fff" : "#f590b1")], may: [7, i => petal(i % 2 ? "#e0354f" : "#f79bb0")],
+    sep: [16, i => maple(0, 0, R(.9, .55), 0, ["#f0a63a", "#e0602b", "#f7c556"][i % 3])]};
+  const [n, f] = kinds[key] || [0];
+  $("fall").innerHTML = N(n, i => { const t = R(15, 8); return `<i style="left:${R(100)}%;--x:${R(60, -60)}px;--r:${key === "dec" || key === "jan" ? 0 : R(500, -500)}deg;animation-duration:${t}s;animation-delay:${-R(t)}s"><svg width="1" height="1">${f(i)}</svg></i>` });
+}
+
+/* 쿠키와 복주머니 그림 */
+const cookieSvg = `<defs>${cookieDefs.replace('id="cookie"', 'id="art"')}</defs><ellipse cx="290" cy="452" rx="130" ry="11" fill="#000" opacity=".2"/>
+<g id="shake"><g id="whole"><use href="#art"/></g><g class="half l"><g clip-path="url(#hl)"><use href="#art"/></g></g><g class="half r"><g clip-path="url(#hr)"><use href="#art"/></g></g>
+<path id="crack" pathLength="1" d="M296 124L282 150 302 166 286 184 304 204"/></g><g fill="#f3b458">` +
+  [[-90, 90, 9], [70, 110, 8], [-30, 140, 6], [30, 80, 7], [110, 60, 5], [-120, 50, 6], [5, 170, 5], [-60, 20, 4]].map(([x, y, r]) =>
+  `<path class="crumb" style="--x:${x}px;--y:${y}px" d="M${294 - r} 190l${r} ${-r} ${r} ${r * .7} ${-r * .6} ${r}z"/>`).join("") + "</g>";
+let mode = null;
+function dress() {            // 날짜에 맞춰 그림과 글을 바꿔요
+  const ny = isNewYear();
+  $("note").hidden = ny || (param("m") || new Date().getMonth() + 1) !== NOTE_MONTH;
+  if (ny === mode) return; mode = ny;
+  const t = ny ? NEW_YEAR : TEXT, svg = $("art0");
+  svg.setAttribute("viewBox", ny ? "-6 -22 312 316" : "96 118 376 336"); svg.innerHTML = ny ? pouchSvg() : cookieSvg;
+  $("title").replaceChildren(...t.title.split("/").map(x => Object.assign(document.createElement("span"), {textContent: x})));
+  $("sub").textContent = t.sub; $("hint").textContent = t.hint; $("note").textContent = TEXT.note;
+  $("cookie").setAttribute("aria-label", ny ? "복주머니 열기" : "포춘쿠키 열기");
+}
+
+/* 화면 */
+const josa = w => (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "이" : "가";
+function fill(rec) {          // n: 다시 뽑은 횟수, v: 지금 보고 있는 문구
+  const f = pick(rec.day, rec.k, rec.v, isNewYear()), left = MAX_REDRAW - rec.n;
+  $("kind").textContent = `오늘의 키워드로 "${f.kind}"${josa(f.kind)} 뽑혔어요!`;
+  $("line").replaceChildren(...f.t.split(/(?<=[.?]) /).map(x => Object.assign(document.createElement("span"), {textContent: x})));
+  $("slip").className = rec.n ? "many" : "";
+  $("pos").textContent = `${rec.v + 1} / ${rec.n + 1}`; $("prev").disabled = rec.v === 0; $("next").disabled = rec.v === rec.n;
+  $("again").textContent = left > 0 ? `다시 뽑기 (${left}번 남음)` : "내일 또 만나요";
+  $("again").disabled = left <= 0;
+}
+const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+let busy = 0, onDay = 0;
+function reset() {            // 오늘 이미 뽑았으면 마지막에 보던 문구를, 아니면 닫힌 쿠키를 보여 줘요
+  clearTimeout(busy); busy = 0; onDay = today(); paint(); dress();
+  const rec = load();
+  if (rec) fill(rec);
+  frame.className = rec ? "open" : "shut"; $("cookie").disabled = !!rec;
+}
+function crack(rec) {         // 흔들림 → 금이 감(끈이 풀림) → 열림 → 종이가 펼쳐짐
+  if (busy) return;
+  save(rec);
+  frame.className = rec.n ? "break keep" : "break"; $("cookie").disabled = true;
+  busy = setTimeout(() => {
+    busy = 0;
+    const from = $("cookie").getBoundingClientRect().top;
+    fill(rec); frame.className = "open now";
+    const dy = from - $("cookie").getBoundingClientRect().top;      // 가운데로 부드럽게 이동
+    if (dy && !calm()) $("cookie").animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 450, easing: "cubic-bezier(.2,.8,.3,1)"});
+  }, calm() ? 0 : 850);
+}
+function turn(step) {         // 뽑은 문구 넘겨 보기
+  const rec = load(); if (busy || !rec) return;
+  const v = rec.v + step; if (v < 0 || v > rec.n) return;
+  const next = {...rec, v}; save(next); frame.className = "open"; fill(next);
+  if (!calm()) $("line").animate([{transform: `translateX(${step * 36}px)`, opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, easing: "ease-out"});
+}
+$("cookie").addEventListener("click", () => {
+  if (load()) return reset();
+  crack({day: today(), k: param("k") || 21 + Math.floor(Math.random() * 900), n: 0, v: 0});   // 번호 없는 주소는 기기마다 무작위
+});
+$("again").addEventListener("click", () => {
+  const rec = load(); if (!rec) return reset();
+  if (rec.n < MAX_REDRAW) crack({...rec, n: rec.n + 1, v: rec.n + 1});
+});
+$("prev").addEventListener("click", () => turn(-1)); $("next").addEventListener("click", () => turn(1));
+let x0 = null;
+$("slip").addEventListener("touchstart", e => { x0 = e.touches[0].clientX }, {passive: true});
+$("slip").addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 40) turn(d < 0 ? 1 : -1) });
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1) });
+reset();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && onDay !== today()) reset() });
+addEventListener("pageshow", e => { if (e.persisted) reset() });
+addEventListener("hashchange", () => location.reload());
+}
+</script>
+</body>
+</html>
