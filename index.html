@@ -489,7 +489,7 @@ const josa = w => (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "이" : "가";
 function fill(rec) {          // n: 다시 뽑은 횟수, v: 지금 보고 있는 문구
   const f = pick(rec.day, rec.k, rec.v, isNewYear()), left = MAX_REDRAW - rec.n;
   $("kind").textContent = `오늘의 키워드로 "${f.kind}"${josa(f.kind)} 뽑혔어요!`;
-  $("line").replaceChildren(...f.t.split(/(?<=[.?]) /).map(x => Object.assign(document.createElement("span"), {textContent: x})));
+  $("line").replaceChildren(...(f.t.match(/.+?(?:[.?](?= )|$)/g) || [f.t]).map(x => x.trim()).map(x => Object.assign(document.createElement("span"), {textContent: x})));
   $("slip").className = rec.n ? "many" : "";
   $("pos").textContent = `${rec.v + 1} / ${rec.n + 1}`; $("prev").disabled = rec.v === 0; $("next").disabled = rec.v === rec.n;
   $("again").textContent = left > 0 ? `다시 뽑기 (${left}번 남음)` : "내일 또 만나요";
