@@ -88,6 +88,16 @@ h1{margin:0;font-size:31px;line-height:1.25}h1 span{display:block}
 @media(max-width:350px){h1{font-size:27px}#sub{font-size:15px}#line{font-size:20px}#kind{font-size:15px}#note{font-size:13px;padding:4px 10px}}
 </style>
 <h1 id="title"></h1><p id="sub"></p>
+<div id="peek" aria-hidden="true"></div>
+<form id="sjForm" class="paper" novalidate>
+<fieldset><legend>생년월일</legend><div class="row seg"><label><input type="radio" name="cal" value="s" checked><span>양력</span></label><label><input type="radio" name="cal" value="l"><span>음력</span></label></div>
+<div class="row ymd"><label><input id="sjY" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"><i>년</i></label><label><input id="sjM" inputmode="numeric" maxlength="2" placeholder="5" autocomplete="off"><i>월</i></label><label><input id="sjD" inputmode="numeric" maxlength="2" placeholder="7" autocomplete="off"><i>일</i></label></div>
+<label class="chk" id="sjLeapBox" hidden><input type="checkbox" id="sjLeap">윤달이에요</label></fieldset>
+<fieldset><legend>태어난 시각</legend><input type="time" id="sjT" aria-label="태어난 시각"><label class="chk"><input type="checkbox" id="sjN">시각을 몰라요</label></fieldset>
+<fieldset><legend>성별</legend><div class="row seg"><label><input type="radio" name="sex" value="f"><span>여성</span></label><label><input type="radio" name="sex" value="m"><span>남성</span></label></div></fieldset>
+<p id="sjErr" role="alert"></p><button id="sjGo"></button>
+<p class="tiny">생일은 이 휴대폰에만 남고,<br>계산된 사주만 AI(Claude)에게 보내요.</p>
+<div class="links"><button type="button" class="sjBack">돌아가기</button><button type="button" id="sjForget" hidden>내 정보 지우기</button></div></form>
 <div id="mid">
 <button id="cookie" type="button"><svg id="art0" aria-hidden="true"></svg></button>
 <p id="hint"></p>
@@ -95,7 +105,10 @@ h1{margin:0;font-size:31px;line-height:1.25}h1 span{display:block}
 <div id="res"><div id="slip"><div aria-live="polite"><div id="kind"></div><p id="line"></p></div>
 <div id="nav"><button id="prev" type="button" aria-label="이전 문구"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button><span id="pos"></span><button id="next" type="button" aria-label="다음 문구"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button></div></div>
 <button id="again" type="button"></button></div>
+<div id="sjRes"><div class="paper"><div aria-live="polite"><div id="sjKind"></div><p id="sjLine"></p><p id="sjTip"><small>오늘의 작은 실천</small><span></span></p></div><div id="sjFour"></div><p class="tiny" id="sjNear" hidden>태어난 날에 절기가 바뀌어서, 시각에 따라 년이나 월 기둥이 달라질 수 있어요.</p></div>
+<p id="sjBye">내일 또 만나요</p><div class="links"><button type="button" class="sjBack">처음 화면으로</button><button type="button" id="sjEdit">다른 생일로 보기</button></div></div>
 </div>
+<button id="sajuOpen" type="button" hidden>내 사주로 오늘의 운세 보기</button>
 <p id="note"></p>
 </main>
 </div>
@@ -140,6 +153,47 @@ h1{margin:0;font-size:31px;line-height:1.25}h1 span{display:block}
 #pola{position:absolute;left:50%;top:0;width:196px;margin-left:-98px;background:#fff;color:#3a2a22;padding:10px 10px 8px;box-shadow:0 8px 24px #0006;opacity:0;visibility:hidden;transform:translateY(60px) rotate(9deg) scale(.7);transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .3s,visibility 0s .45s;z-index:3}
 #pola.show{opacity:1;visibility:visible;transform:rotate(-4deg);transition-delay:0s}
 #pola img{display:block;width:176px;height:176px;object-fit:cover}#pola span{display:block;font-size:15px;font-weight:700;padding-top:6px}
+</style>
+<style>
+/* 사주 운세 화면 */
+#sajuOpen,#sjBye{position:relative;background:#fffdf6e6;color:#3a2a22;border-radius:24px;font-weight:700;font-size:16px;padding:0 20px;min-height:46px;margin:0 0 10px}
+.break #sajuOpen{visibility:hidden}
+#sjForm,#sjRes,#peek{display:none;position:relative}
+.sj-form #mid,.sj #note,.sj #sajuOpen,.sj #res,.sj-res #hint{display:none!important}
+.sj-form #sjForm{display:block}.sj-form .k20 #peek{display:block}
+.paper{width:100%;max-width:400px;background:#fffdf6;color:#3a2a22;border:1px solid #dccb9d;box-shadow:0 6px 0 #0003;padding:16px 16px 12px;font-weight:700}
+#sjForm{margin:18px 0 10px;text-align:left}.k20 #sjForm{margin-top:0}
+#peek{height:74px;margin-top:6px}#peek svg{display:block;width:132px;height:74px}
+#sjForm fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}#sjForm legend{padding:0;margin:0 0 6px;font-size:15px}
+#sjForm .row{display:flex;gap:7px}#sjForm .row>*{flex:1}#sjForm .ymd{margin-top:8px}.ymd label:first-child{flex:1.45}
+#sjForm input:not([type=radio]):not([type=checkbox]){font:inherit;font-size:17px;color:inherit;width:100%;height:46px;border:1.5px solid #cdbf9c;border-radius:10px;background:#fff;text-align:center;padding:0 4px;margin:0;-webkit-appearance:none;appearance:none}
+.ymd label{position:relative;display:block}#sjForm .ymd input{padding-right:22px!important}.ymd i{position:absolute;right:9px;top:0;line-height:46px;font-style:normal;font-weight:400;font-size:14px;pointer-events:none}
+#sjForm input::placeholder{color:#a89c86;font-weight:400}#sjForm input[type=time]:disabled{background:#f3eedf;color:#857a66}
+#sjForm input[type=time]::-webkit-date-and-time-value{text-align:center}
+.seg label{position:relative;display:block;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;height:44px;line-height:41px;text-align:center;font-size:17px;border:1.5px solid #cdbf9c;border-radius:10px;background:#fff}
+.seg input:checked+span{background:var(--as);border-color:var(--ac);color:var(--ac)}
+.seg input:focus-visible+span,#sjForm input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;width:max-content}.chk[hidden]{display:none}.chk input{width:20px;height:20px;margin:0;accent-color:var(--ac)}
+#sjForm fieldset:nth-of-type(2){margin-bottom:6px}
+#sjErr{margin:0 0 10px;color:#b3261e;font-size:15px;line-height:1.45;text-align:center}#sjErr:empty{display:none}
+#sjGo{display:block;width:100%;min-height:50px;border-radius:26px;background:var(--ac);color:#fff;font-size:18px;font-weight:700}
+.tiny{margin:10px 0 0;font-size:12.5px;font-weight:400;line-height:1.5;text-align:center}
+.links{display:flex;justify-content:center;gap:4px}.links button{min-height:44px;padding:0 12px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.links button[hidden]{display:none}
+#sjRes .links button{color:#3a2a22;background:#fffdf6e6;border-radius:22px;text-decoration:none;font-size:15px;padding:0 16px}#sjRes .links{gap:8px}
+.sj-res #sjRes{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:4px}
+.sj-res #cookie{width:clamp(96px,15vh,120px)}.sj-res .k20 #cookie{width:clamp(130px,22vh,180px)}
+.sj-res #mid{padding:8px 0 0}.sj-res #mid::before{flex:0!important}.sj-res #mid::after{flex:1!important}
+#sjKind{color:var(--ac);font-size:17px}#sjLine{margin:8px 0 0;font-size:20px;line-height:1.5;text-wrap:balance}#sjLine span{display:block}
+#sjTip{border-top:1px dashed #cdbf9c;margin:14px 0 0;padding-top:11px;font-size:16px;line-height:1.5;text-wrap:balance}#sjTip small{display:block;color:var(--ac);font-size:14px}
+#sjFour{display:flex;gap:6px;margin-top:14px}#sjFour div{flex:1;background:var(--as);border-radius:9px;padding:5px 0 6px;font-size:17px;line-height:1.4}#sjFour small{display:block;font-size:12px;font-weight:400}
+#sjBye{margin:18px 0 8px;line-height:46px}
+.now #sjRes .paper{animation:unroll .5s .2s cubic-bezier(.2,.9,.3,1) backwards;transform-origin:50% 0}
+.sj-wait #hint{display:block!important;visibility:visible!important}
+.sj-wait .shut #whole{animation:none}.sj-wait .shut #shake{animation:shake .9s ease-in-out infinite}
+.sj-wait .ham.break #tongue,.sj-wait .ham.break .head,.sj-wait .ham.break .foot,.sj-wait .ham.break #shake,.sj-wait .ny.break .pl,.sj-wait .ny.break .pr,.sj-wait .ny.break #shake,.sj-wait .ny.break .head{animation-iteration-count:infinite}
+.sj-wait .ny.break .cord{animation:none}
+@media(max-width:350px){#sjLine{font-size:18px}#sjKind{font-size:15px}.ymd i{font-size:12px;right:6px}#sjForm .ymd input{padding-right:16px!important}#sjRes .links button{font-size:14px;padding:0 12px}}
 </style>
 
 <script>
@@ -540,6 +594,14 @@ const SPECIAL = {
   ham: {title: "햄스터가 숨겨 둔/포춘쿠키", sub: "오늘의 메시지를 꺼내 줄게요!", hint: "쿠키를 톡 눌러 보세요", time: 2200, photo: "2025.05.07 햄스터"},
   capy: {title: "햄스터가 숨겨 둔/포춘쿠키", sub: "오늘의 메시지를 꺼내 줄게요!", after: "앗, 카피바라가 먼저 깨 버렸어요!", hint: "쿠키를 톡 눌러 보세요", time: 3000, photo: "2025.05.07 카피바라"},
   ny: {title: "새해 복 많이 받으세요", sub: "햄스터가 복주머니를 가져왔어요!", hint: "복주머니를 톡 눌러 보세요", time: 1500, photo: "2025.05.07 햄스터"}};
+const SAJU_SERVER = "https://fortunetest-umber.vercel.app";   // 사주 운세 서버 주소. 비워 두면("") 사주 버튼이 사라져요.
+const SAJU_TEXT = {            // 사주 화면 문구. [생일 입력, 굽는 중, 운세] 순서의 제목이에요.
+  cookie: {title: ["내 사주로/굽는 포춘쿠키", "내 사주로/굽는 중이에요", "내가 구운/포춘쿠키"], wait: "노릇노릇 굽고 있어요", go: "내 쿠키 굽기"},
+  ham: {title: ["햄스터와 굽는/포춘쿠키", "햄스터가/굽는 중이에요", "내가 구운/포춘쿠키"], wait: "노릇노릇 굽고 있어요", go: "내 쿠키 굽기"},
+  ny: {title: ["내 사주로 여는/복주머니", "새해 복을/고르고 있어요", "내가 연/복주머니"], wait: "복을 꾹꾹 담고 있어요", go: "내 복주머니 열기"}};
+const SAJU_COLOR = {           // 달마다 바뀌는 강조색 [진한 색, 연한 색]
+  jan: ["#36508f", "#e6ebf6"], mar: ["#4a7326", "#edf3e0"], apr: ["#b83f64", "#fbe6ec"], may: ["#b52f46", "#fae5e6"],
+  jun: ["#17709c", "#e0f0f6"], sep: ["#a3401c", "#f9e8da"], dec: ["#1f5c45", "#e3efe8"]};
 const SEASON = {12:"dec", 1:"jan", 2:"jan", 3:"mar", 4:"apr", 5:"may", 6:"jun", 7:"jun", 8:"jun", 9:"sep", 10:"sep", 11:"sep"};
 </script>
 <script>
@@ -627,6 +689,78 @@ const pouchSvg=()=>`<ellipse cx="150" cy="284" rx="104" ry="9" fill="#143c5c" op
 <g class="rays">${N(9,i=>`<path class="popen" d="M150 74L${150+Math.sin((i-4)*.33)*170-9} ${74-Math.cos((i-4)*.33)*92}h18z" fill="#fff3b8" opacity=".85"/>`)}</g>
 <g class="popen"><clipPath id="po"><path d="M77 90C90 112 210 112 223 90C250 122 274 176 268 220C260 264 204 278 150 278S40 264 32 220C26 176 50 122 77 90Z"/></clipPath><path d="M78 90C62 74 58 58 60 44C76 52 88 48 98 38C112 48 132 46 150 38C168 46 188 48 202 38C212 48 224 52 240 44C242 58 238 74 222 90Z" fill="#36508f"/><ellipse cx="150" cy="90" rx="73" ry="19" fill="#0f1c40"/><ellipse cx="150" cy="93" rx="56" ry="12" fill="#ffd25e"/><path d="M77 90C90 112 210 112 223 90C250 122 274 176 268 220C260 264 204 278 150 278S40 264 32 220C26 176 50 122 77 90Z" fill="#263d78"/>${shade('po')}${plums}<path d="M74 92C92 118 208 118 226 92M75 92C62 112 52 120 44 134M225 92C238 112 248 120 256 134" stroke="#ffd25e" stroke-width="6" fill="none" stroke-linecap="round"/>${tassel(43,138,'#ffd25e','#d99a1f',14)}${tassel(257,138,'#ffd25e','#d99a1f',-14)}${[[30,34,8],[272,28,9],[104,4,6],[206,0,7],[8,90,5],[292,84,6]].map(([x,y,r])=>`<path d="M${x} ${y-r*1.6}L${x+r*.45} ${y-r*.45}L${x+r*1.6} ${y}L${x+r*.45} ${y+r*.45}L${x} ${y+r*1.6}L${x-r*.45} ${y+r*.45}L${x-r*1.6} ${y}L${x-r*.45} ${y-r*.45}Z" fill="#ffc93c"/>`).join('')}</g>`;
 
+</script>
+<script>
+// 생년월일시와 성별을 사주로 바꾸는 계산. 전부 이 휴대폰(브라우저) 안에서만 돌아갑니다.
+// 절기: 시각까지 계산, 음력: 한국 음력 기준, 옛 표준시와 서머타임 반영, 시주는 동경 127.5도 기준(지금 시계보다 30분 늦음)
+(function (root) {
+  var DATA = {"base":[8081,50546,93411,136935,181211,226130,271399,316618,361407,405509,448865,491610],"terms":"2bc2bc2bc2bc2bc2bc2bc2bc2bc2bc2bc2bc2bg2bh2bh2bh2bg2be2bb2b82b62b52b42b42ba2be2bh2bh2bg2be2bc2bd2bd2be2be2bf2bj2bk2bj2bh2bd2ba2b92bc2bg2bk2bl2bl2bm2bl2bi2bf2bc2b92b72bb2bg2bk2bl2bk2bk2bj2bh2bf2bf2be2be2bh2bl2bq2bt2bu2bw2bv2bs2bm2bg2bb2b62b52b82bf2bm2bs2bz2bz2bu2bm2bd2b62b22b42b92bh2bn2br2bw2bw2bs2bm2be2b92b72bc2bh2bn2br2bt2by2c02by2bt2bm2be2b62b42b62bb2bf2bj2bq2bt2bu2bq2bk2bc2b52b32b52bc2bj2bp2bv2bv2br2bl2bf2b82b32b32b62be2bl2bq2bv2bu2bp2bi2bb2b52b02b12b32b82bc2bf2bk2bl2bi2bd2b92b52b32b62b82bd2bg2bj2bo2br2bo2bi2b92b02au2av2ay2b52bb2bg2bl2bn2bj2bb2b12as2an2aq2ax2b72bd2bf2bi2bf2ba2b42ay2at2ar2ax2b62bf2bm2bo2bq2bn2bg2b92b32aw2aq2aq2av2b52bd2bj2bo2bn2bh2b82ay2ar2am2ap2av2b62bh2bq2bw2bt2bk2b72av2an2ak2aq2b02bd2bo2bw2c42c32bu2bh2b22ar2am2aq2az2ba2bj2bp2bv2bw2br2bi2b72ax2as2aw2b52bh2br2by2c42c62c12bs2bf2b22as2ar2ay2bc2bp2c02c82c82c22bq2bc2az2aq2ar2ay2bb2bo2bx2c42c32bv2bl2bb2b32az2b32bb2bm2bw2c42ca2ca2c42bu2bj2b82b12b02b42bd2bm2bv2c32c62c22bs2be2b32aw2ay2b42bg2bq2by2c42c32bw2bk2b72aw2as2ay2b92bn2by2c52c92c62bx2bk2b72aw2aq2au2b42bh2bs2by2c22bz2bq2bf2b42av2ar2av2b52bk2bx2c52cb2c82bx2bi2b32aq2aj2am2aw2bc2bs2c52cd2cb2c02bi2ay2aj2ab2af2ar2b72bm2bw2c42c22br2bb2au2ah2ad2ak2ay2be2bs2c12c82c72by2bl2b42ap2af2ag2ap2b42bj2bu2c22c32bw2bi2b12al2aa2ab2al2b22bk2bw2c42c12bp2b92as2ae2a82ad2aq2b82bp2c22c92c62bt2bc2av2ai2ab2ae2ao2b32bh2bs2c12c12br2bc2av2aj2ad2ai2at2b92bn2by2c62c62bx2bg2ax2ah2a92ae2ar2b92bq2c32cb2ca2c02bi2ay2ag2a72ac2ar2bb2br2c12c62c22bq2ba2at2ag2ab2aj2az2bl2c22cd2ci2cc2c02bj2b22ao2ag2ai2au2be2bx2cc2cm2cj2c62bn2b22al2ac2ag2as2bd2by2cf2co2cl2c52bj2aw2af2aa2ai2b02bm2c62cm2cv2ct2cf2bt2b62ao2af2ak2ay2bj2c02cd2cm2cl2cb2bt2b82ap2af2ak2ay2bj2c32ch2cq2cp2cd2bu2b82ap2ad2ag2au2bh2c32cl2cv2ct2cf2bu2b62am2aa2ad2ar2bc2bw2cb2ck2cg2c22bh2aw2ag2aa2ag2av2bg2bz2cd2cm2cj2c62bm2b12aj2ab2ae2aq2ba2bs2c72cj2ci2c52bl2ax2ac2a22a62al2b72br2c52cd2c82bt2b62ai2a029t2a32ao2bf2c12cf2cl2ce2bx2ba2am2a429w2a22ak2b92bu2c92cf2c92bt2b62ai2a029r29y2af2b52bu2cb2cl2cg2by2b82ah29w29m29t2ac2b42bv2ch2cv2cr2c92bh2am29y29m29t2ac2b32bs2ca2cl2ci2c22bc2ak29y29p29x2ai2ba2bz2cg2cq2cn2c92bn2ax2aa29x2a02ah2b72bx2ch2ct2cs2ce2br2b12ac29x29z2ae2b52bw2ch2cu2cp2c82bi2ar2a629x2a42ao2bg2c72cr2d22cx2cf2bq2az2ag2a72ad2as2bg2c32cl2cx2cu2cf2br2b12ag2a62ac2at2bi2c42cm2cy2cv2cg2bq2ax2aa2a02a82at2bl2cb2cu2d52d12cj2bs2az2ab29z2a72as2bl2ca2cr2cz2cs2c92bi2ar2a629x2a72au2bp2cg2cx2d42cw2cb2bl2au2a829y2a42ao2bi2ca2cw2d82d32ci2bo2at2a329r29x2ah2bb2c52cs2d42cy2cb2bd2af29p29g29r2ah2bf2c92cu2d72d12cg2bk2an29x29m29u2ah2bc2c42co2d02cw2ce2bm2aq29y29j29p2aa2b52c02cm2cy2cu2ca2bg2ai29q29b29i2a42b32c12cq2d42cz2ce2bj2al29t29f29k2a52b12bw2cj2cx2cr2c62bb2af29p29e29m2a82b32bx2cj2cw2cr2c82be2aj29t29h29o2a92b32bx2ck2cy2cw2ce2bk2am29u29f29l2a72b32by2ck2cv2cp2c32b72a929i29829k2ac2bc2c92cu2d32cv2c82bc2ag29s29i29s2ag2bf2cb2cx2d82d12ce2bi2al29w29j29r2af2bd2cb2d02dd2d72ci2bi2ag29n29b29m2ad2bf2cf2d82dn2di2cu2bt2ap29u29h29r2ai2bi2cg2d42di2dc2cq2br2ap29v29h29r2ai2bj2ch2d52di2dd2cr2bv2aw2a229m29s2ah2bi2ci2d92do2dj2cy2c02az2a429m29q2ad2bd2ce2d52dj2db2cm2bl2aj29q29d29m2ad2bg2cg2d72dl2dd2co2bn2am29v29j29t2ah2bf2cd2d22dh2dc2cp2bq2ap29v29h29o2ad2bb2c82cy2dc2d72ck2bj2ae29h29229d2a62ba2cc2d32dg2d92ck2bj2ae29i29429e2a72bb2cc2d12dc2d22cc2bb2a829e29029a2a32b82ca2d02dc2d32cc2ba2a729c28x29629y2b22c62d12dj2dd2cm2bj2ac29e28y29629x2b02c52cz2dg2d92ch2bb2a229328p29129x2b42c82d12dg2d92cj2bg2aa29d28z29a2a32b82ca2d22dh2db2co2bn2aj29l29429a2a12b62c92d32dj2dd2cn2bk2ac29d28w29429y2b72ce2da2dr2dj2cs2bn2ah29j29429e2a82bd2ch2da2dp2di2cr2bn2ah29l29629h2aa2be2ch2d92do2dh2cr2bn2ah29k29529f2a92be2ci2dc2dt2do2cy2bv2an29o29829i2ac2bj2co2dh2du2dk2cr2bk2ac29c28y29b2aa2bl2cr2dl2dw2dk2cp2bi2ab29f29229f2ac2bl2cs2dn2e02dr2cx2bq2ai29k29429e2a82bg2co2dl2e22du2cy2bm2a829528o29029y2ba2cm2dl2e52dy2d22br2ad29928t2962a52bg2co2dk2e02dt2d02br2af29c28t2932a02bb2cj2df2dv2dn2cv2bp2ad29a28p28x29s2b32ce2de2dw2dq2cy2br2ag29c28s28z29s2b22cd2dd2dv2dm2cr2bh2a429228k28v29r2b22cc2da2dr2di2cn2bd2a229328o29029w2b52cb2d82dp2dj2cr2bj2a929828r29229x2b52cc2d82dp2dh2cn2bd29y28u28b28o29p2b32cf2dd2dt2dj2cn2bc29z28x28h28w29y2bd2co2dk2dx2dl2cn2bd2a129028k28x29x2bb2cn2dl2e02dp2cq2be2a028w28f28r29q2b62cl2do2e82dz2d12bn2a629128j28v29v2ba2cp2dr2ea2e12d22bm2a328w28d28r29v2bc2cq2dr2ea2e12d42bq2a929428m28y29z2bf2ct2dt","lunar":"1e042j,12056z,0r5aq3,1a04h5,0z05as,0n4at1,1703p2,0w050b,0m2853,14042f,0t68t2,1b05ze,10061x,0p590p,1804ad,0y03p2,0n3a0e,1504z2,0u7bal,1d05n9,1205sa,0q6bpm,1905ex,0z048d,0p47dn,1703ml,0w04z1,0l2baj,140591,0s7bkl,1b05e2,1005ed,0q58gl,18044b,0y03mj,0n39xz,16046j,0u8ai3,1d04gl,1204h6,0r6alm,19059x,0z043a,0o4aem,17057b,0w046f,0l38x2,1305ud,0t78yd,1b048a,10052l,0q5865,190432,0x0572,0m4bil,1505r9,0u8bl5,1c05ec,1105t6,0r6a1m,1a050b,0z042j,0o4ae3,17056z,0waaq3,1e04h1,1304ic,0s6at1,1c03p2,10050b,0q5853,19042f,0y04ej,0m38y2,14061x,0u890p,1d04a5,1203p2,0r59ym,1a04z2,0z05na,0n4byt,1605sa,0v05ut,0l28k5,13048c,0s7ajf,1c03ml,1104z1,0p5baj,180591,0x05e2,0m3ax6,1405ed,0u98fp,1d043e,12057f,0r58d3,1a046j,0z0591,0o4as5,1604h6,0v05at,0l28fp,14043a,0s6aem,1b057b,11046f"};
+  var S = '甲乙丙丁戊己庚辛壬癸', B = '子丑寅卯辰巳午未申酉戌亥', SK = '갑을병정무기경신임계', BK = '자축인묘진사오미신유술해';
+  var Y0 = 1920, MIN = 6e4, D0 = Date.UTC(Y0, 0, 1) / MIN, LAST = 2027;
+  // [시작 시각(UTC), 표준시(분), 서머타임(분)]
+  var Z = [["1919-01-01T00:00Z",540,0],["1948-05-31T15:00Z",600,60],["1948-09-12T14:00Z",540,0],["1949-04-02T15:00Z",600,60],["1949-09-10T14:00Z",540,0],["1950-03-31T15:00Z",600,60],["1950-09-09T14:00Z",540,0],["1951-05-05T15:00Z",600,60],["1951-09-08T14:00Z",540,0],["1954-03-20T15:00Z",510,0],["1955-05-04T15:30Z",570,60],["1955-09-08T14:30Z",510,0],["1956-05-19T15:30Z",570,60],["1956-09-29T14:30Z",510,0],["1957-05-04T15:30Z",570,60],["1957-09-21T14:30Z",510,0],["1958-05-03T15:30Z",570,60],["1958-09-20T14:30Z",510,0],["1959-05-02T15:30Z",570,60],["1959-09-19T14:30Z",510,0],["1960-04-30T15:30Z",570,60],["1960-09-17T14:30Z",510,0],["1961-08-09T15:30Z",540,0],["1987-05-09T17:00Z",600,60],["1987-10-10T17:00Z",540,0],["1988-05-07T17:00Z",600,60],["1988-10-08T17:00Z",540,0]];
+  Z = Z.map(function (z) { return [Date.parse(z[0].replace('Z', ':00Z')) / MIN, z[1], z[2]]; });
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function gz(k) { k = mod(k, 60); return S[k % 10] + B[k % 12]; }
+  function term(i) { // 1920년 소한부터 센 i번째 절의 UTC 분
+    var y = Math.floor(i / 12); return D0 + DATA.base[i % 12] + y * 525948.77 + parseInt(DATA.terms.substr(i * 3, 3), 36) - 3000;
+  }
+  function zone(utc) { var r = Z[0]; for (var i = 0; i < Z.length; i++) if (Z[i][0] <= utc) r = Z[i]; return r; }
+  function toUTC(wall) { // 시계에 보이던 시각 → UTC
+    var off = [540, 600, 510, 570];
+    for (var i = 0; i < off.length; i++) { var u = wall - off[i]; if (zone(u)[1] === off[i]) return u; }
+    return wall - 540;
+  }
+  function lunarYear(y) {
+    var r = DATA.lunar.split(',')[y - Y0]; if (!r) return null;
+    return { start: parseInt(r.substr(0, 2), 36), leap: parseInt(r[2], 36), bits: parseInt(r.substr(3), 36).toString(2).substr(1) };
+  }
+  function lunarToSolar(y, m, d, leap) {
+    var L = lunarYear(y); if (!L || m < 1 || m > 12 || (leap && L.leap !== m)) return null;
+    var n = L.start, k = 0;
+    for (var q = 1; q <= 12; q++) for (var x = 0; x <= (L.leap === q ? 1 : 0); x++, k++) {
+      var len = L.bits[k] === '1' ? 30 : 29;
+      if (q === m && x === (leap ? 1 : 0)) return d < 1 || d > len ? null : ymd(Date.UTC(y, 0, 1) + (n + d - 1) * 864e5);
+      n += len;
+    }
+    return null;
+  }
+  function ymd(ms) { var t = new Date(ms); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+  function err(m) { return { error: m }; }
+
+  // o: {y,m,d, lunar, leap, hour, minute, sex:'f'|'m', now}
+  function saju(o) {
+    var now = o.now || Date.now(), s = { y: o.y, m: o.m, d: o.d };
+    if (![o.y, o.m, o.d].every(function (v) { return v === Math.floor(v); })) return err('생년월일을 숫자로 모두 적어 주세요.');
+    if (o.y < 1921 || o.y > LAST) return err('태어난 해는 1921년부터 넣을 수 있어요.');
+    if (o.lunar) { s = lunarToSolar(o.y, o.m, o.d, o.leap); if (!s) return err(o.leap ? '그해에는 없는 윤달 날짜예요. 다시 확인해 주세요.' : '없는 음력 날짜예요. 다시 확인해 주세요.'); }
+    var day = Date.UTC(s.y, s.m - 1, s.d), c = ymd(day);
+    if (c.m !== s.m || c.d !== s.d) return err('없는 날짜예요. 다시 확인해 주세요.');
+    if (day - 9 * 36e5 > now) return err('아직 오지 않은 날이에요.');
+    if (o.sex !== 'f' && o.sex !== 'm') return err('성별을 골라 주세요.');
+    var known = o.hour != null && !isNaN(o.hour), wall = day / MIN + (known ? o.hour * 60 + (o.minute || 0) : 720), utc = toUTC(wall);
+    if (known && utc * MIN > now) return err('아직 오지 않은 시각이에요.');
+    // 연주·월주: 절기가 드는 시각 기준
+    var i = (s.y - Y0) * 12 + s.m; if (i * 3 >= DATA.terms.length) i = DATA.terms.length / 3 - 1;
+    while (term(i) > utc) i--;
+    var sy = Y0 + Math.floor((i - 1) / 12), year = gz(sy - 4), month = gz(i + 13);
+    // 일주: 서머타임을 뺀 시계의 날짜, 자정 기준
+    var z = zone(utc), std = utc + z[1] - z[2], dn = Math.floor(std / 1440), dayP = gz(dn + 2440588 + 49), time = null;
+    if (known) { var t = utc + 510, hm = mod(t, 1440), dd = Math.floor(t / 1440) + (hm >= 1380 ? 1 : 0), b = Math.floor(mod(hm + 60, 1440) / 120);
+      time = S[mod(mod(dd + 2440588 + 49, 10) % 5 * 2 + b, 10)] + B[b]; }
+    // 태어난 날에 절기가 바뀌면 시각에 따라 달라질 수 있음
+    var a = toUTC(day / MIN), near = !known && ((term(i) > a) || (term(i + 1) < a + 1440));
+    // 대운: 성별과 태어난 해의 음양으로 방향이 정해짐
+    var fwd = (S.indexOf(year[0]) % 2 === 0) === (o.sex === 'm'), gap = Math.abs(term(fwd ? i + 1 : i) - utc) / 1440;
+    var age = (now / MIN - utc) / 525948.77, st = gap / 3, n = Math.floor((age - st) / 10) + 1, mk = 0;
+    for (; mk < 60 && gz(mk) !== month; mk++);
+    var luck = n < 1 ? null : gz(mk + (fwd ? n : -n));
+    return { solar: s, pillars: [year, month, dayP, time], luck: luck, luckStart: st, forward: fwd, near: near };
+  }
+  function ko(p) { return p ? SK[S.indexOf(p[0])] + BK[B.indexOf(p[1])] : ''; }
+  var api = { saju: saju, ko: ko, lunarToSolar: lunarToSolar };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Saju = api;
+})(this);
 </script>
 <script>
 {
@@ -799,16 +933,16 @@ function fill(rec) {          // n: 다시 뽑은 횟수, v: 지금 보고 있�
   $("again").disabled = left <= 0;
 }
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-let busy = 0, onDay = 0;
+let busy = 0, onDay = 0, sj = "";   // sj: 사주 화면 단계 ("" 이면 평소 포춘쿠키)
 function reset() {            // 오늘 이미 뽑았으면 마지막에 보던 문구를, 아니면 닫힌 쿠키를 보여 줘요
-  clearTimeout(busy); busy = 0; onDay = today(); photo(0); paint();
+  clearTimeout(busy); busy = 0; onDay = today(); photo(0); paint(); if (sj) { stage(""); mode = null }
   let rec = load(); if (special && rec && !rec.items) rec = null;
   animal = special && rec ? rec.items[rec.v].a : "ham"; dress(); subText(rec);
   if (rec) fill(rec);
   state(rec ? "open" : "shut"); $("cookie").disabled = !!rec;
 }
 function crack(rec) {         // 흔들림 → 금이 감(끈이 풀림) → 열림 → 종이가 펼쳐짐
-  if (busy) return;
+  if (busy || sj) return;
   if (special) { const it = pickSpecial(rec.n); rec = {...rec, items: [...(rec.items || []), it]}; animal = it.a; dress(); subText(); photo(0) }
   save(rec);
   state(rec.n ? "break keep" : "break"); $("cookie").disabled = true;
@@ -822,7 +956,7 @@ function crack(rec) {         // 흔들림 → 금이 감(끈이 풀림) → 열
   }, calm() ? 0 : special ? SPECIAL[animal].time : 850);
 }
 function turn(step) {         // 뽑은 문구 넘겨 보기
-  const rec = load(); if (busy || !rec) return;
+  const rec = load(); if (busy || sj || !rec) return;
   const v = rec.v + step; if (v < 0 || v > rec.n) return;
   const next = {...rec, v}; save(next); photo(0);
   if (special) { animal = next.items[v].a; dress(); subText(true) }
@@ -843,8 +977,81 @@ let x0 = null;
 $("slip").addEventListener("touchstart", e => { x0 = e.touches[0].clientX }, {passive: true});
 $("slip").addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 40) turn(d < 0 ? 1 : -1) });
 addEventListener("keydown", e => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1) });
+
+/* ===== 사주 운세 =====
+   생일은 이 휴대폰 안에서 사주로 바꾸고, 사주만 서버로 보내요. 같은 사주는 하루에 한 번만 굽고 다시 보여 줘요. */
+const SJ = "fortune-saju", app = $("app"), checked = n => app.querySelector(`[name=${n}]:checked`)?.value || "";
+let my = {}, job = 0;
+const readMy = () => { try { my = JSON.parse(localStorage.getItem(SJ)) || {} } catch {} if (my.day !== today()) my = {form: my.form, day: today(), got: {}} };
+const keepMy = () => { try { localStorage.setItem(SJ, JSON.stringify(my)) } catch {} };
+function stage(s) { sj = s; app.className = s ? "sj sj-" + s : "" }
+function dressSaju(i) {       // i: 0 생일 입력, 1 굽는 중, 2 운세
+  dress(); const t = SAJU_TEXT[isNewYear() ? "ny" : special ? "ham" : "cookie"], m = param("m"), [ac, as] = SAJU_COLOR[SEASON[m] || SEASON[new Date().getMonth() + 1]];
+  app.style.setProperty("--ac", ac); app.style.setProperty("--as", as);
+  let title = t.title[i]; if (special && i === 0 && isNewYear()) title = "햄스터와 여는/복주머니";
+  $("title").replaceChildren(...title.split("/").map(x => Object.assign(document.createElement("span"), {textContent: x})));
+  const d = new Date(); $("sub").textContent = [ "태어난 날을 알려 주세요", "오늘의 흐름을 살펴보고 있어요", `${d.getFullYear()}년 ${m || d.getMonth() + 1}월 ${param("d") || d.getDate()}일`][i];
+  $("hint").textContent = t.wait; $("sjGo").textContent = t.go;
+}
+function showForm(msg = "") {
+  job++; clearTimeout(busy); busy = 0; photo(0); if (special) animal = "ham"; stage("form"); mode = null; state("shut"); dressSaju(0);
+  if (special && !$("peek").firstChild) $("peek").innerHTML = `<svg viewBox="100 128 200 112">${(hamDefs() + hamBody("up") + hamHands() + hamHead()).replace(/<g id="tongue">[\s\S]*?<\/g>/, "").replace(/id="(\w+)"/g, 'id="$1p"').replace(/url\(#(\w+)\)/g, "url(#$1p)")}</svg>`;
+  const f = my.form; $("sjForget").hidden = !f; $("sjErr").textContent = msg;
+  if (f) {
+    $("sjY").value = f.y; $("sjM").value = f.m; $("sjD").value = f.d; $("sjLeap").checked = f.leap; $("sjN").checked = f.t === null; $("sjT").value = f.t || "";
+    app.querySelector(`[name=cal][value=${f.lunar ? "l" : "s"}]`).checked = true; app.querySelector(`[name=sex][value=${f.sex}]`).checked = true;
+  }
+  syncForm(); scrollTo(0, 0);
+}
+function syncForm() { $("sjLeapBox").hidden = checked("cal") !== "l"; if ($("sjLeapBox").hidden) $("sjLeap").checked = false; $("sjT").disabled = $("sjN").checked }
+function showSaju(g, fresh) {
+  if (special) animal = isNewYear() ? "ny" : g.a; stage("res"); mode = fresh ? mode : null; dressSaju(2);
+  $("sjKind").textContent = `오늘의 키워드로 "${g.keyword}"${josa(g.keyword)} 뽑혔어요!`;
+  $("sjLine").replaceChildren(...(g.message.match(/.+?(?:[.?!](?= )|$)/g) || [g.message]).map(x => Object.assign(document.createElement("span"), {textContent: x.trim()})));
+  $("sjTip").lastChild.textContent = g.tip; $("sjNear").hidden = !g.near;
+  $("sjFour").replaceChildren(...["년", "월", "일", "시"].map((n, i) => { const e = document.createElement("div"); e.append(Object.assign(document.createElement("small"), {textContent: n}), Saju.ko(g.p[i]) || "모름"); return e }));
+  state(fresh ? "open now" : "open"); $("cookie").disabled = true; scrollTo(0, 0);
+}
+async function bake(r, id) {  // 서버에 부탁하는 동안 쿠키가 흔들리고(햄스터는 핥고), 답이 오면 깨져요
+  const me = ++job, a = special ? isNewYear() ? "ny" : Math.random() < CAPY_CHANCE ? "capy" : "ham" : "", from = Date.now();
+  if (special) animal = a; mode = null; stage("wait"); dressSaju(1); state(special ? "break" : "shut"); $("cookie").disabled = true; scrollTo(0, 0);
+  let j; const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
+  try { j = await (await fetch(SAJU_SERVER.replace(/\/$/, "") + "/api/fortune", {method: "POST", signal: c.signal, headers: {"Content-Type": "application/json"}, body: JSON.stringify({pillars: r.pillars, luck: r.luck})})).json() } catch { j = {error: "연결"} }
+  clearTimeout(t); if (me !== job) return;
+  if (!j.ok) return showForm(j.error === "limit" ? "오늘 구울 수 있는 만큼 다 구웠어요. 내일 다시 만나요." : `지금은 굽기가 어려워요. 잠시 뒤 다시 해 주세요. (${j.error})`);
+  const g = {keyword: j.keyword, message: j.message, tip: j.tip, p: r.pillars, near: r.near, a};
+  readMy(); my.got[id] = g; keepMy();
+  const least = calm() ? 0 : special ? SPECIAL[a].time : 700, left = Math.max(0, least - (Date.now() - from));
+  busy = setTimeout(() => {
+    if (special) { busy = 0; return showSaju(g, true) }
+    state("break"); busy = setTimeout(() => { busy = 0; showSaju(g, true) }, calm() ? 0 : 850);
+  }, left);
+}
+const digits = id => { const v = $(id).value.trim(); return /^\d+$/.test(v) ? +v : NaN };
+$("sjForm").addEventListener("submit", e => {
+  e.preventDefault(); const none = $("sjN").checked, t = $("sjT").value;
+  const f = {y: digits("sjY"), m: digits("sjM"), d: digits("sjD"), lunar: checked("cal") === "l", leap: $("sjLeap").checked, sex: checked("sex"), t: none ? null : t};
+  if (![f.y, f.m, f.d].some(isNaN) && !none && !t) return void ($("sjErr").textContent = '태어난 시각을 넣거나 "시각을 몰라요"를 눌러 주세요.');
+  const r = Saju.saju({...f, hour: none ? null : +t.slice(0, 2), minute: none ? 0 : +t.slice(3, 5)});
+  if (r.error) return void ($("sjErr").textContent = r.error);
+  document.activeElement?.blur(); readMy(); my.form = f; const id = r.pillars.join("") + (r.luck || ""), g = my.got[id];
+  my.last = id; keepMy(); if (g) { job++; showSaju(g) } else bake(r, id);
+});
+$("sjForm").addEventListener("input", () => { $("sjErr").textContent = "" });
+app.addEventListener("change", e => { if (["sjN"].includes(e.target.id) || e.target.name === "cal") syncForm() });
+$("sajuOpen").hidden = !SAJU_SERVER;
+$("sajuOpen").addEventListener("click", () => {
+  if (busy) return; readMy(); history.pushState({saju: 1}, "");
+  const g = my.got[my.last]; g ? showSaju(g) : showForm();
+});
+$("sjEdit").addEventListener("click", () => showForm());
+$("sjForget").addEventListener("click", () => { try { localStorage.removeItem(SJ) } catch {} my = {day: today(), got: {}}; $("sjForm").reset(); showForm("이 휴대폰에서 생일을 지웠어요.") });
+app.querySelectorAll(".sjBack").forEach(b => b.addEventListener("click", () => history.state?.saju ? history.back() : leave()));
+const leave = () => { if (sj) { job++; reset(); scrollTo(0, 0) } };
+addEventListener("popstate", leave);
+
 reset();
-document.addEventListener("visibilitychange", () => { if (!document.hidden && onDay !== today()) reset() });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && onDay !== today()) { job++; reset() } });
 addEventListener("pageshow", e => { if (e.persisted) reset() });
 addEventListener("hashchange", () => location.reload());
 }
